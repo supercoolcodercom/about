@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fruit or Veggie? — Classification Graph Activity</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f4f7fa;
+      color: #1f2937;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    header {
+      width: 100%;
+      background: #00a8b5;
+      color: #ffffff;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.3rem;
+    }
+
+    .header-stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.22);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .main-container {
+      width: 100%;
+      max-width: 1020px;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 840px) {
+      .main-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      border: 1px solid #e5e7eb;
+    }
+
+    /* Card Top Row */
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .question-counter {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .food-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-fruit {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .badge-veggie {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .food-title {
+      margin: 0 0 12px 0;
+      font-size: 1.65rem;
+    }
+
+    .image-box {
+      width: 100%;
+      height: 210px;
+      border-radius: 10px;
+      border: 2px dashed #cbd5e1;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 14px;
+      text-align: center;
+      padding: 12px;
+    }
+
+    .image-box.has-image {
+      border-style: solid;
+      border-color: #e2e8f0;
+      background: #ffffff;
+      padding: 8px;
+    }
+
+    .image-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .placeholder-label {
+      font-weight: 700;
+      color: #64748b;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .placeholder-sub {
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+
+    .instruction-box {
+      background: #eff6ff;
+      border-left: 4px solid #3b82f6;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 0.94rem;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    /* Correct Answer & Feedback Box (Below Card) */
+    .feedback-box {
+      display: none;
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 0.93rem;
+      line-height: 1.55;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-great {
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #14532d;
+    }
+
+    .feedback-close {
+      background: #fef9c3;
+      border: 1px solid #fde047;
+      color: #713f12;
+    }
+
+    .feedback-far {
+      background: #ffedd5;
+      border: 1px solid #fdba74;
+      color: #7c2d12;
+    }
+
+    .correct-answer-highlight {
+      margin-top: 6px;
+      padding: 8px 10px;
+      background: rgba(255, 255, 255, 0.65);
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    /* Navigation Buttons */
+    .nav-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary {
+      background: #00a8b5;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #008e99;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #cbd5e1;
+    }
+
+    .btn:disabled {
+      background: #e2e8f0;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    /* Graph panel */
+    .graph-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .graph-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .hover-coords {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 560px;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      cursor: crosshair;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: #475569;
+      justify-content: center;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-sample {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Completed screen */
+    .completed-banner {
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #14532d;
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+
+    .completed-banner h2 {
+      margin: 0 0 6px 0;
+      font-size: 1.4rem;
+    }
+
+    .summary-stats {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 14px;
+      line-height: 1.7;
+      font-size: 0.96rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Fruit or Veggie? — Classification Graph</h1>
+    <div class="header-stats">
+      <div class="stat-pill" id="headerCounter">Question 1 / 20</div>
+      <div class="stat-pill" id="headerScore">Approx. Score: —</div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- Left Column: Current Food Card, Answer Feedback, Navigation -->
+    <section class="panel" id="cardPanel">
+      <div id="activeCardView">
+        <div class="card-meta">
+          <span class="question-counter" id="cardCounter">Question 1 of 20</span>
+          <span class="food-badge" id="foodBadge">Fruit</span>
+        </div>
+
+        <h2 class="food-title" id="foodName">Apple</h2>
+
+        <div class="image-box" id="imageBox"></div>
+
+        <div class="instruction-box" id="instructionBox">
+          <strong>Your Task:</strong> Click a point on the graph to rate how <strong>Sweet</strong> and how <strong>Easy to Eat</strong> this food is (0 to 10).
+        </div>
+
+        <!-- Correct Answer & Closeness shown below after marking -->
+        <div class="feedback-box" id="feedbackBox"></div>
+
+        <div class="nav-buttons">
+          <button class="btn btn-secondary" id="prevBtn">&larr; Previous</button>
+          <button class="btn btn-primary" id="nextBtn" disabled>Next &rarr;</button>
+        </div>
+      </div>
+
+      <!-- Completed Screen -->
+      <div id="summaryView" style="display: none;">
+        <div class="completed-banner">
+          <h2>Activity Completed!</h2>
+          <div>Great job! You have plotted all 20 foods on the classification graph.</div>
+        </div>
+
+        <div class="summary-stats" id="summaryStats"></div>
+
+        <p style="font-size: 0.93rem; color: #475569; line-height: 1.5; margin-top: 0;">
+          Look at your completed graph: <strong>Fruits (F)</strong> and <strong>Veggies (V)</strong> group into different regions. Classification models use patterns like this to identify new foods!
+        </p>
+
+        <div class="nav-buttons">
+          <button class="btn btn-secondary" id="reviewBtn">Review Answers</button>
+          <button class="btn btn-primary" id="restartBtn">Start Over</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Interactive Graph -->
+    <section class="panel">
+      <div class="graph-header">
+        <h2>Click the Graph to Plot</h2>
+        <div class="hover-coords" id="hoverCoords">Sweetness: — , Easy to Eat: —</div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="graphCanvas" width="560" height="560"></canvas>
+      </div>
+
+      <div class="legend">
+        <div class="legend-item"><span class="dot-sample" style="background:#2563eb;"></span> Your Guess</div>
+        <div class="legend-item"><span class="dot-sample" style="background:#dc2626;"></span> Fruit Answer (F)</div>
+        <div class="legend-item"><span class="dot-sample" style="background:#16a34a;"></span> Veggie Answer (V)</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // EDIT IMAGES HERE:
+    // Put your image file path or URL inside the quotes for `image`.
+    // Example: image: "images/apple.png"
+    // Leave as "" to show the built-in placeholder box.
+    // =========================================================================
+    const FOOD_ITEMS = [
+      // 10 Fruits & 10 Veggies
+      { name: "Apple",       type: "Fruit",  sweetness: 7, eat: 6,  image: "images/1.png" },
+      { name: "Banana",      type: "Fruit",  sweetness: 6, eat: 5,  image: "images/2.png" },
+      { name: "Cherry",      type: "Fruit",  sweetness: 8, eat: 7,  image: "images/3.png" },
+      { name: "Grape",       type: "Fruit",  sweetness: 8, eat: 10, image: "images/4.png" },
+      { name: "Kiwi",        type: "Fruit",  sweetness: 7, eat: 4,  image: "images/5.png" },
+      { name: "Watermelon",  type: "Fruit",  sweetness: 7, eat: 2,  image: "images/6.png" },
+      { name: "Orange",      type: "Fruit",  sweetness: 6, eat: 4,  image: "images/7.png" },
+      { name: "Pear",        type: "Fruit",  sweetness: 7, eat: 5,  image: "images/8.png" },
+      { name: "Pineapple",   type: "Fruit",  sweetness: 8, eat: 2,  image: "images/9.png" },
+      { name: "Strawberry",  type: "Fruit",  sweetness: 8, eat: 8,  image: "images/10.png" },
+	  { name: "Broccoli",    type: "Veggie", sweetness: 3, eat: 7,  image: "images/11.png" },
+      { name: "Carrot",      type: "Veggie", sweetness: 4, eat: 8,  image: "images/12.png" },
+      { name: "Corn",        type: "Veggie", sweetness: 2, eat: 2,  image: "images/13.png" },
+      { name: "Potato",      type: "Veggie", sweetness: 2, eat: 3,  image: "images/14.png" },
+      { name: "Zucchini",    type: "Veggie", sweetness: 4, eat: 7,  image: "images/15.png" },
+      { name: "Onion",       type: "Veggie", sweetness: 2, eat: 4,  image: "images/16.png" },
+      { name: "Lettuce",     type: "Veggie", sweetness: 2, eat: 8,  image: "images/17.png" },
+      { name: "Mushroom",    type: "Veggie", sweetness: 4, eat: 10, image: "images/18.png" },
+      { name: "Cauliflower", type: "Veggie", sweetness: 2, eat: 7,  image: "images/19.png" },
+      { name: "Radish",      type: "Veggie", sweetness: 1, eat: 6,  image: "images/20.png" },
+    ];
+
+    // =========================================================================
+    // APP STATE & DOM ELEMENTS
+    // =========================================================================
+    let currentIndex = 0;
+    let hoverPoint = null;
+    // Stores { x, y, dx, dy, distance, points, percent } per question index, or null
+    let userAnswers = new Array(FOOD_ITEMS.length).fill(null);
+
+    const canvas = document.getElementById("graphCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const headerCounter = document.getElementById("headerCounter");
+    const headerScore = document.getElementById("headerScore");
+    const cardCounter = document.getElementById("cardCounter");
+    const foodBadge = document.getElementById("foodBadge");
+    const foodName = document.getElementById("foodName");
+    const imageBox = document.getElementById("imageBox");
+    const instructionBox = document.getElementById("instructionBox");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const hoverCoords = document.getElementById("hoverCoords");
+    const activeCardView = document.getElementById("activeCardView");
+    const summaryView = document.getElementById("summaryView");
+    const summaryStats = document.getElementById("summaryStats");
+    const reviewBtn = document.getElementById("reviewBtn");
+    const restartBtn = document.getElementById("restartBtn");
+
+    // Graph layout constants
+    const PAD = { left: 72, right: 28, top: 28, bottom: 72 };
+    const PLOT_W = canvas.width - PAD.left - PAD.right;
+    const PLOT_H = canvas.height - PAD.top - PAD.bottom;
+
+    function toPixel(gx, gy) {
+      return {
+        px: PAD.left + (gx / 10) * PLOT_W,
+        py: PAD.top + ((10 - gy) / 10) * PLOT_H
+      };
+    }
+
+    function toGrid(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const cx = (clientX - rect.left) * scaleX;
+      const cy = (clientY - rect.top) * scaleY;
+
+      const rawX = ((cx - PAD.left) / PLOT_W) * 10;
+      const rawY = 10 - ((cy - PAD.top) / PLOT_H) * 10;
+
+      if (rawX < -0.6 || rawX > 10.6 || rawY < -0.6 || rawY > 10.6) {
+        return null;
+      }
+
+      return {
+        x: Math.round(Math.max(0, Math.min(10, rawX))),
+        y: Math.round(Math.max(0, Math.min(10, rawY)))
+      };
+    }
+
+    // =========================================================================
+    // SCORE CALCULATION
+    // =========================================================================
+    function getScoreSummary() {
+      const answered = userAnswers.filter((a) => a !== null);
+      if (answered.length === 0) {
+        return { count: 0, earnedPts: 0, maxPts: 0, approxPercent: null, avgDistance: 0 };
+      }
+      const earnedPts = answered.reduce((sum, a) => sum + a.points, 0);
+      const maxPts = answered.length * 10;
+      const approxPercent = Math.round((earnedPts / maxPts) * 100);
+      const avgDistance = answered.reduce((sum, a) => sum + a.distance, 0) / answered.length;
+      return {
+        count: answered.length,
+        earnedPts: Math.round(earnedPts),
+        maxPts,
+        approxPercent,
+        avgDistance
+      };
+    }
+
+    function updateScoreDisplay() {
+      const summary = getScoreSummary();
+      if (summary.count === 0) {
+        headerScore.textContent = "Approx. Score: —";
+      } else {
+        headerScore.textContent = `Approx. Score: ~${summary.approxPercent}% (${summary.earnedPts}/${summary.maxPts} pts)`;
+      }
+    }
+
+    // =========================================================================
+    // CARD & FEEDBACK RENDERING
+    // =========================================================================
+    function loadCard(index) {
+      currentIndex = index;
+      const item = FOOD_ITEMS[index];
+      const existingAnswer = userAnswers[index];
+
+      summaryView.style.display = "none";
+      activeCardView.style.display = "block";
+
+      headerCounter.textContent = `Question ${index + 1} / ${FOOD_ITEMS.length}`;
+      cardCounter.textContent = `Question ${index + 1} of ${FOOD_ITEMS.length}`;
+      foodName.textContent = item.name;
+      foodBadge.textContent = item.type;
+      foodBadge.className = "food-badge " + (item.type === "Fruit" ? "badge-fruit" : "badge-veggie");
+
+      renderImageOrPlaceholder(item);
+
+      prevBtn.disabled = index === 0;
+      nextBtn.textContent = index === FOOD_ITEMS.length - 1 ? "Finish \u2192" : "Next \u2192";
+
+      if (existingAnswer) {
+        showFeedbackForAnswer(item, existingAnswer);
+        hoverCoords.textContent = `Your Guess: (${existingAnswer.x}, ${existingAnswer.y})`;
+        nextBtn.disabled = false;
+      } else {
+        instructionBox.style.display = "block";
+        feedbackBox.className = "feedback-box";
+        feedbackBox.innerHTML = "";
+        hoverCoords.textContent = "Sweetness: — , Easy to Eat: —";
+        nextBtn.disabled = true;
+      }
+
+      updateScoreDisplay();
+      drawGraph();
+    }
+
+    function showFeedbackForAnswer(item, ans) {
+      let ratingTitle = "";
+      let feedbackClass = "";
+
+      if (ans.distance === 0) {
+        ratingTitle = "Spot on! Exact match!";
+        feedbackClass = "feedback-great";
+      } else if (ans.distance <= 1.5) {
+        ratingTitle = "Very close!";
+        feedbackClass = "feedback-great";
+      } else if (ans.distance <= 3.0) {
+        ratingTitle = "Pretty close!";
+        feedbackClass = "feedback-close";
+      } else {
+        ratingTitle = "A bit far — good try!";
+        feedbackClass = "feedback-far";
+      }
+
+      instructionBox.style.display = "none";
+      feedbackBox.className = `feedback-box show ${feedbackClass}`;
+      feedbackBox.innerHTML = `
+        <strong>${ratingTitle}</strong> (${ans.points}/10 pts)<br>
+        <strong>Your guess:</strong> Sweetness ${ans.x}, Easy to Eat ${ans.y}<br>
+        <strong>How close:</strong> ${ans.distance.toFixed(1)} units away
+        (Sweetness off by ${ans.dx}, Easy to Eat off by ${ans.dy})
+        <div class="correct-answer-highlight">
+          Correct Answer: Sweetness ${item.sweetness}, Easy to Eat ${item.eat}
+        </div>
+      `;
+    }
+
+    function renderImageOrPlaceholder(item) {
+      imageBox.innerHTML = "";
+      imageBox.classList.remove("has-image");
+
+      if (item.image && item.image.trim() !== "") {
+        const img = document.createElement("img");
+        img.src = item.image;
+        img.alt = item.name;
+        img.onload = () => imageBox.classList.add("has-image");
+        img.onerror = () => showPlaceholder(item);
+        imageBox.appendChild(img);
+      } else {
+        showPlaceholder(item);
+      }
+    }
+
+    function showPlaceholder(item) {
+      imageBox.classList.remove("has-image");
+      imageBox.innerHTML = `
+        <div class="placeholder-label">[ Image Placeholder: ${item.name} ]</div>
+        <div class="placeholder-sub">Add your image path in FOOD_ITEMS for "${item.name}"</div>
+      `;
+    }
+
+    // =========================================================================
+    // GRAPH DRAWING
+    // =========================================================================
+    function drawGraph(isSummaryMode = false) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Grid lines (0 to 10)
+      for (let i = 0; i <= 10; i++) {
+        const { px } = toPixel(i, 0);
+        const { py } = toPixel(0, i);
+
+        ctx.beginPath();
+        ctx.moveTo(px, PAD.top);
+        ctx.lineTo(px, PAD.top + PLOT_H);
+        ctx.strokeStyle = i === 0 ? "#1e293b" : i === 5 ? "#94a3b8" : "#e2e8f0";
+        ctx.lineWidth = i === 0 ? 2 : 1;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(PAD.left, py);
+        ctx.lineTo(PAD.left + PLOT_W, py);
+        ctx.strokeStyle = i === 0 ? "#1e293b" : "#e2e8f0";
+        ctx.lineWidth = i === 0 ? 2 : 1;
+        ctx.stroke();
+
+        ctx.fillStyle = "#334155";
+        ctx.font = "13px Segoe UI, Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText(i.toString(), px, PAD.top + PLOT_H + 8);
+
+        if (i > 0) {
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillText(i.toString(), PAD.left - 10, py);
+        }
+      }
+
+      // Axis labels
+      ctx.fillStyle = "#475569";
+      ctx.font = "12px Segoe UI, Arial";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillText("Not very sweet", PAD.left, PAD.top + PLOT_H + 28);
+
+      ctx.textAlign = "right";
+      ctx.fillText("Really sweet", PAD.left + PLOT_W, PAD.top + PLOT_H + 28);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 16px Segoe UI, Arial";
+      ctx.textAlign = "center";
+      ctx.fillText("Sweetness", PAD.left + PLOT_W / 2, PAD.top + PLOT_H + 46);
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "11px Segoe UI, Arial";
+      ctx.textAlign = "center";
+      ctx.fillText("Very easy", 32, PAD.top + 8);
+      ctx.fillText("Not easy", 32, PAD.top + PLOT_H - 12);
+
+      ctx.save();
+      ctx.translate(22, PAD.top + PLOT_H / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 16px Segoe UI, Arial";
+      ctx.textAlign = "center";
+      ctx.fillText("Easy To Eat", 0, 0);
+      ctx.restore();
+
+      // Plot all OTHER answered items (or ALL items in summary mode)
+      FOOD_ITEMS.forEach((item, idx) => {
+        if (userAnswers[idx] === null) return;
+        if (!isSummaryMode && idx === currentIndex) return;
+
+        const { px, py } = toPixel(item.sweetness, item.eat);
+        const alpha = isSummaryMode ? 0.9 : 0.45;
+        const color = item.type === "Fruit"
+          ? `rgba(220, 38, 38, ${alpha})`
+          : `rgba(22, 163, 74, ${alpha})`;
+        const letter = item.type === "Fruit" ? "F" : "V";
+
+        ctx.beginPath();
+        ctx.arc(px, py, isSummaryMode ? 7 : 6, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+
+        ctx.fillStyle = color;
+        ctx.font = "bold 12px Segoe UI, Arial";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(letter, px + 7, py - 2);
+      });
+
+      if (isSummaryMode) return;
+
+      const currentAns = userAnswers[currentIndex];
+
+      // Hover preview dot (only if current question hasn't been answered yet)
+      if (!currentAns && hoverPoint) {
+        const { px, py } = toPixel(hoverPoint.x, hoverPoint.y);
+        ctx.beginPath();
+        ctx.arc(px, py, 8, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(37, 99, 235, 0.25)";
+        ctx.fill();
+        ctx.strokeStyle = "#2563eb";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      // Highlight current question's guess & official answer
+      if (currentAns) {
+        const item = FOOD_ITEMS[currentIndex];
+        const gPos = toPixel(currentAns.x, currentAns.y);
+        const aPos = toPixel(item.sweetness, item.eat);
+
+        if (currentAns.x !== item.sweetness || currentAns.y !== item.eat) {
+          ctx.beginPath();
+          ctx.setLineDash([5, 5]);
+          ctx.moveTo(gPos.px, gPos.py);
+          ctx.lineTo(aPos.px, aPos.py);
+          ctx.strokeStyle = "#64748b";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Student's Guess Dot
+        ctx.beginPath();
+        ctx.arc(gPos.px, gPos.py, 8, 0, Math.PI * 2);
+        ctx.fillStyle = "#2563eb";
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#1d4ed8";
+        ctx.font = "bold 12px Segoe UI, Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText("You", gPos.px, gPos.py + 10);
+
+        // Correct Answer Dot
+        const ansColor = item.type === "Fruit" ? "#dc2626" : "#16a34a";
+        const ansLetter = item.type === "Fruit" ? "F" : "V";
+
+        ctx.beginPath();
+        ctx.arc(aPos.px, aPos.py, 9, 0, Math.PI * 2);
+        ctx.fillStyle = ansColor;
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = ansColor;
+        ctx.font = "bold 13px Segoe UI, Arial";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(`${ansLetter} (${item.name})`, aPos.px + 10, aPos.py - 4);
+      }
+    }
+
+    // =========================================================================
+    // INTERACTION HANDLERS
+    // =========================================================================
+    function handleMove(clientX, clientY) {
+      if (summaryView.style.display === "block" || userAnswers[currentIndex] !== null) return;
+      const pt = toGrid(clientX, clientY);
+      hoverPoint = pt;
+      hoverCoords.textContent = pt
+        ? `Sweetness: ${pt.x} , Easy to Eat: ${pt.y}`
+        : "Sweetness: — , Easy to Eat: —";
+      drawGraph();
+    }
+
+    function handleGuess(clientX, clientY) {
+      if (summaryView.style.display === "block" || userAnswers[currentIndex] !== null) return;
+      const pt = toGrid(clientX, clientY);
+      if (!pt) return;
+
+      const item = FOOD_ITEMS[currentIndex];
+      const dx = Math.abs(pt.x - item.sweetness);
+      const dy = Math.abs(pt.y - item.eat);
+      const distance = Math.sqrt(dx * dx + dy * dy);
+      const points = Math.max(0, Math.round(10 - distance));
+
+      userAnswers[currentIndex] = {
+        x: pt.x,
+        y: pt.y,
+        dx,
+        dy,
+        distance,
+        points
+      };
+
+      hoverPoint = null;
+      hoverCoords.textContent = `Your Guess: (${pt.x}, ${pt.y})`;
+      nextBtn.disabled = false;
+
+      showFeedbackForAnswer(item, userAnswers[currentIndex]);
+      updateScoreDisplay();
+      drawGraph();
+    }
+
+    canvas.addEventListener("mousemove", (e) => handleMove(e.clientX, e.clientY));
+    canvas.addEventListener("mouseleave", () => {
+      hoverPoint = null;
+      if (userAnswers[currentIndex] === null && summaryView.style.display !== "block") {
+        hoverCoords.textContent = "Sweetness: — , Easy to Eat: —";
+      }
+      if (summaryView.style.display !== "block") {
+        drawGraph();
+      }
+    });
+
+    canvas.addEventListener("click", (e) => handleGuess(e.clientX, e.clientY));
+
+    canvas.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      const touch = e.touches[0];
+      handleGuess(touch.clientX, touch.clientY);
+    }, { passive: false });
+
+    prevBtn.addEventListener("click", () => {
+      if (currentIndex > 0) {
+        loadCard(currentIndex - 1);
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex < FOOD_ITEMS.length - 1) {
+        loadCard(currentIndex + 1);
+      } else {
+        showSummary();
+      }
+    });
+
+    function showSummary() {
+      drawGraph(true);
+
+      const summary = getScoreSummary();
+      const closeCount = userAnswers.filter((a) => a && a.distance <= 2.0).length;
+
+      headerCounter.textContent = `Completed (${FOOD_ITEMS.length} / ${FOOD_ITEMS.length})`;
+      hoverCoords.textContent = "All 20 foods plotted!";
+      activeCardView.style.display = "none";
+      summaryView.style.display = "block";
+
+      summaryStats.innerHTML = `
+        <strong>Approximate Total Score:</strong> ~${summary.approxPercent}% (${summary.earnedPts} / ${summary.maxPts} pts)<br>
+        <strong>Questions Completed:</strong> ${summary.count} of ${FOOD_ITEMS.length}<br>
+        <strong>Close Guesses (within 2 units):</strong> ${closeCount} out of ${FOOD_ITEMS.length}<br>
+        <strong>Average Distance from Answer:</strong> ${summary.avgDistance.toFixed(2)} grid units
+      `;
+    }
+
+    reviewBtn.addEventListener("click", () => {
+      loadCard(0);
+    });
+
+    restartBtn.addEventListener("click", () => {
+      userAnswers = new Array(FOOD_ITEMS.length).fill(null);
+      loadCard(0);
+    });
+
+    // Start the app
+    loadCard(0);
+  </script>
+</body>
+</html>
